@@ -96,6 +96,28 @@ export function StudioGallery({ isOpen, still }) {
     };
 
     const pics = {};
+    const videoEl = document.createElement('video');
+    videoEl.loop = true;
+    videoEl.playsInline = true;
+    videoEl.crossOrigin = 'anonymous';
+    const stopVideo = () => {
+      videoEl.pause();
+      if (videoEl.getAttribute('src')) {
+        videoEl.removeAttribute('src');
+        videoEl.load();
+      }
+    };
+    const playVideo = (src) => {
+      if (!src) return;
+      if (videoEl.getAttribute('src') !== src) {
+        videoEl.src = src;
+        videoEl.muted = false;
+        videoEl.play().catch(() => {
+          videoEl.muted = true;
+          videoEl.play().catch(() => {});
+        });
+      }
+    };
     function art(x, px, py, w, h, label, hue, src) {
       const im =
         src && (pics[src] || (pics[src] = Object.assign(new Image(), { src })));
@@ -147,11 +169,13 @@ export function StudioGallery({ isOpen, still }) {
         }
       }
     });
-    ['Posters', 'Logos', 'PPT decks'].forEach((n, i) => {
+    const bookNames = Object.keys(WORK.design[2]);
+    bookNames.forEach((n, i) => {
       const c = document.createElement('canvas');
       c.width = 200;
       c.height = 300;
-      art(c.getContext('2d'), 0, 0, 200, 300, n, [340, 45, 215][i]);
+      art(c.getContext('2d'), 0, 0, 200, 300, n, [215, 340, 45][i % 3]);
+      const bx = (i - (bookNames.length - 1) / 2) * 0.72;
       const b = put(
         new THREE.BoxGeometry(0.62, 0.92, 0.12),
         [0, 1, 2, 3, 4, 5].map((f) =>
@@ -160,7 +184,7 @@ export function StudioGallery({ isOpen, still }) {
             : M(0x222222)
         ),
         g,
-        -0.72 + i * 0.72,
+        bx,
         2.07,
         0.36
       );
@@ -267,28 +291,19 @@ export function StudioGallery({ isOpen, still }) {
 
     function drawPage(p, n) {
       const x = p.c.getContext('2d');
-      const bookKey = book === 'PPT decks' ? 'Presentations' : book;
-      const list = WORK.design[2][bookKey] || [];
+      const list = WORK.design[2][book] || [];
       x.fillStyle = '#f6f1e6';
       x.fillRect(0, 0, 420, 570);
       x.fillStyle = '#222';
       x.textAlign = 'center';
-      if (n === 0) {
-        x.font = '800 54px sans-serif';
-        x.fillText(book, 210, 250);
-        x.font = '24px sans-serif';
-        x.fillText('Tap the right page to turn', 210, 310);
-      } else if (list[n - 1]) {
-        const [t, u, img] = list[n - 1];
-        art(x, 30, 40, 360, 400, t, (n * 67) % 360, img);
+      if (list[n]) {
+        const [t, u, img] = list[n];
+        art(x, 30, 40, 360, 400, t, ((n + 1) * 67) % 360, img);
         x.fillStyle = '#222';
         x.font = '600 26px sans-serif';
         x.fillText(t, 210, 488);
         x.font = '20px sans-serif';
-        x.fillText(u ? 'Use “Open project” below' : 'Link coming soon', 210, 522);
-      } else {
-        x.font = '600 30px sans-serif';
-        x.fillText(n === list.length + 1 ? 'Thank you' : '', 210, 290);
+        x.fillText(u ? 'Tap page to open' : 'Link coming soon', 210, 522);
       }
       x.textAlign = 'left';
       x.fillStyle = '#0002';
@@ -296,18 +311,14 @@ export function StudioGallery({ isOpen, still }) {
       p.t.needsUpdate = true;
     }
 
-    const spreads = () => {
-      const bookKey = book === 'PPT decks' ? 'Presentations' : book;
-      return Math.ceil(((WORK.design[2][bookKey] || []).length + 2) / 2);
-    };
+    const spreads = () => Math.max(1, Math.ceil((WORK.design[2][book] || []).length / 2));
 
     function settle() {
       leaf.visible = false;
       drawPage(L, spread * 2);
       drawPage(Rt, spread * 2 + 1);
-      const bookKey = book === 'PPT decks' ? 'Presentations' : book;
-      const it = WORK.design[2][bookKey] || [];
-      setProjectUrl((it[spread * 2] || it[spread * 2 - 1] || [])[1] || '');
+      const it = WORK.design[2][book] || [];
+      setProjectUrl((it[spread * 2] || it[spread * 2 + 1] || [])[1] || '');
     }
 
     function flip(d) {
@@ -340,6 +351,32 @@ export function StudioGallery({ isOpen, still }) {
 
       x.fillStyle = '#141824';
       x.fillRect(0, 0, W, H);
+
+      if (typeof dirs === 'string') {
+        x.fillStyle = '#ffffff18';
+        x.fillRect(0, 0, W, 76);
+        text(WORK[k][0], W / 2, 50, 32);
+        const words = dirs.split(' ');
+        const lines = [];
+        let curLine = '';
+        const fontSize = W < 500 ? 24 : 30;
+        x.font = `500 ${fontSize}px sans-serif`;
+        words.forEach((word) => {
+          const test = curLine ? `${curLine} ${word}` : word;
+          if (x.measureText(test).width > W - 80) {
+            if (curLine) lines.push(curLine);
+            curLine = word;
+          } else {
+            curLine = test;
+          }
+        });
+        if (curLine) lines.push(curLine);
+        const lineH = fontSize * 1.45;
+        const startY = H / 2 - ((lines.length - 1) * lineH) / 2 + 20;
+        lines.forEach((line, idx) => text(line, W / 2, startY + idx * lineH, fontSize, '#e2e8f0'));
+        sf.t.needsUpdate = true;
+        return;
+      }
 
       if (k === 'photo') {
         const all = Object.values(dirs).flat();
@@ -379,23 +416,43 @@ export function StudioGallery({ isOpen, still }) {
         if (at === k) setProjectUrl(all[n][1] || '');
       } else if (st.item) {
         const [t, u, img] = st.item;
-        art(x, 0, 0, W, H, '', (t.length * 47) % 360, img);
-        if (k === 'video') {
-          const p = (time * 0.08) % 1;
+        const isVideoFile = k === 'video' && u && /\.(mp4|webm|mov)$/i.test(u);
+        if (isVideoFile && videoEl.readyState >= 2) {
+          const vw = videoEl.videoWidth || W;
+          const vh = videoEl.videoHeight || H;
+          const scale = Math.min(W / vw, H / vh);
+          const dw = vw * scale;
+          const dh = vh * scale;
+          x.fillStyle = '#0b0e16';
+          x.fillRect(0, 0, W, H);
+          x.drawImage(videoEl, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          const p = videoEl.duration ? videoEl.currentTime / videoEl.duration : 0;
           x.fillStyle = '#000a';
           x.fillRect(0, H - 70, W, 70);
           x.fillStyle = '#fff4';
           x.fillRect(40, H - 38, W - 80, 8);
           x.fillStyle = '#ff3b4e';
           x.fillRect(40, H - 38, (W - 80) * p, 8);
-          for (let i = 0; i < 24; i++) {
-            x.fillStyle = '#ffffff88';
-            const hh = 8 + Math.abs(Math.sin(time * 5 + i)) * 50;
-            x.fillRect(W / 2 - 190 + i * 16, H / 2 + 90 - hh, 8, hh);
+          text(videoEl.paused ? '▶ Tap to play' : '❚❚ Playing', W / 2, H - 14, 18);
+        } else {
+          art(x, 0, 0, W, H, '', (t.length * 47) % 360, img);
+          if (k === 'video') {
+            const p = (time * 0.08) % 1;
+            x.fillStyle = '#000a';
+            x.fillRect(0, H - 70, W, 70);
+            x.fillStyle = '#fff4';
+            x.fillRect(40, H - 38, W - 80, 8);
+            x.fillStyle = '#ff3b4e';
+            x.fillRect(40, H - 38, (W - 80) * p, 8);
+            for (let i = 0; i < 24; i++) {
+              x.fillStyle = '#ffffff88';
+              const hh = 8 + Math.abs(Math.sin(time * 5 + i)) * 50;
+              x.fillRect(W / 2 - 190 + i * 16, H / 2 + 90 - hh, 8, hh);
+            }
           }
+          text(t, W / 2, H / 2 - 20, 44);
+          text(u ? 'Tap screen or “Open project” below' : 'Link coming soon', W / 2, H / 2 + 30, 24);
         }
-        text(t, W / 2, H / 2 - 20, 44);
-        text(u ? 'Use “Open project” below' : 'Link coming soon', W / 2, H / 2 + 30, 24);
         text('← Back', 70, 46, 26);
         sf.hits.push([
           0,
@@ -403,10 +460,33 @@ export function StudioGallery({ isOpen, still }) {
           180,
           80,
           () => {
+            stopVideo();
             st.item = null;
             setProjectUrl('');
           },
         ]);
+        if (isVideoFile) {
+          sf.hits.push([
+            0,
+            80,
+            W,
+            H - 80,
+            () => {
+              if (videoEl.paused) videoEl.play().catch(() => {});
+              else videoEl.pause();
+            },
+          ]);
+        } else if (u) {
+          sf.hits.push([
+            0,
+            80,
+            W,
+            H - 80,
+            () => {
+              window.open(u, '_blank', 'noopener,noreferrer');
+            },
+          ]);
+        }
       } else {
         const folders = k === 'video' && !st.dir;
         const names = folders
@@ -446,6 +526,7 @@ export function StudioGallery({ isOpen, still }) {
               else {
                 st.item = it;
                 if (at === k) setProjectUrl(it[1] || '');
+                if (k === 'video' && it[1]) playVideo(it[1]);
               }
               state[k] = st;
             },
@@ -458,6 +539,7 @@ export function StudioGallery({ isOpen, still }) {
     Object.keys(faces).forEach((k) => paint(k));
 
     function go(k) {
+      stopVideo();
       at = k;
       setActiveKey(k);
       book = null;
@@ -466,16 +548,19 @@ export function StudioGallery({ isOpen, still }) {
       setProjectUrl('');
       setCanLeave(true);
       setHint(
-        {
-          video: 'Tap a folder',
-          design: 'Choose a book',
-          photo: 'Tap the screen for the next shot',
-        }[k] || 'Tap the screen'
+        typeof WORK[k][2] === 'string'
+          ? 'Tap Back to room when done'
+          : {
+              video: 'Tap a folder',
+              design: 'Choose a book',
+              photo: 'Tap the screen for the next shot',
+            }[k] || 'Tap the screen'
       );
       if (k !== 'design') paint(k);
     }
 
     function home() {
+      stopVideo();
       at = null;
       setActiveKey(null);
       book = null;
@@ -535,7 +620,15 @@ export function StudioGallery({ isOpen, still }) {
       }
       if (book) {
         const h = cast(e, [L.m, Rt.m]);
-        if (h) flip(h.object === Rt.m ? 1 : -1);
+        if (h) {
+          const list = WORK.design[2][book] || [];
+          const idx = spread * 2 + (h.object === Rt.m ? 1 : 0);
+          const url = list[idx]?.[1];
+          if (url) {
+            setProjectUrl(url);
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }
+        }
         return;
       }
       if (at === 'design') {
@@ -550,7 +643,7 @@ export function StudioGallery({ isOpen, still }) {
           books.forEach((o) => (o.visible = o !== b));
           BK.visible = true;
           settle();
-          setHint('Tap a page to turn it');
+          setHint('Tap a page to open the PPT');
         }
         return;
       }
@@ -698,6 +791,7 @@ export function StudioGallery({ isOpen, still }) {
     rafId = requestAnimationFrame(renderLoop);
 
     return () => {
+      stopVideo();
       cancelAnimationFrame(rafId);
       cv.removeEventListener('pointerdown', onPointerDown);
       cv.removeEventListener('pointermove', onPointerMove);

@@ -23,9 +23,10 @@ export const SECTIONS = [
     lines: ['Web'],
     description: 'Business sites, web invitations and web photo albums.',
     links: [
-      { label: 'Business website', url: '' },
-      { label: 'Web invitation', url: '' },
-      { label: 'Photo album', url: '' },
+      { label: 'GoProTeen', url: 'https://goproteen-5arl.vercel.app/' },
+      { label: 'RunHiTech', url: 'https://runhitech.vercel.app/' },
+      { label: 'Saloon', url: 'https://saloon1.vercel.app/' },
+      { label: 'Laurel', url: 'https://laurel-tau.vercel.app/' },
     ],
   },
   {
@@ -38,10 +39,7 @@ export const SECTIONS = [
     id: 'games',
     lines: ['Games'],
     description: 'Playable games for fun, learning and brand promotion.',
-    links: [
-      { label: 'Game one', url: '' },
-      { label: 'Game two', url: '' },
-    ],
+    links: [],
   },
   {
     id: 'play',
@@ -54,9 +52,8 @@ export const SECTIONS = [
     lines: ['Design'],
     description: 'Graphic design and PowerPoint presentations.',
     links: [
-      { label: 'Branding', url: '' },
-      { label: 'Posters', url: '' },
-      { label: 'PPT deck', url: '' },
+      { label: 'PPT Deck 1', url: 'https://www.canva.com/design/DAHYlIIzKbA/c2_wfENahKEKbzV7AHNCbQ/' },
+      { label: 'PPT Deck 2', url: 'https://www.canva.com/design/DAHVbdH6qIw/_goEwJ_Zahh_h4_-1Iym6A/' },
     ],
   },
   {
@@ -70,8 +67,8 @@ export const SECTIONS = [
     lines: ['Film'],
     description: 'Photo and video shooting, then editing.',
     links: [
-      { label: 'Video reel', url: '' },
-      { label: 'Photo shoot', url: '' },
+      { label: 'Showreel 1', url: '/videos/0.mp4' },
+      { label: 'Showreel 2', url: '/videos/1.mp4' },
     ],
   },
   {
@@ -84,10 +81,7 @@ export const SECTIONS = [
     id: 'growth',
     lines: ['Growth'],
     description: 'Social media management, Meta ads and Google ads.',
-    links: [
-      { label: 'Social campaign', url: '' },
-      { label: 'Ad campaign', url: '' },
-    ],
+    links: [],
   },
   {
     id: 'crowd',
@@ -99,7 +93,7 @@ export const SECTIONS = [
     id: 'reel',
     lines: ['Showreel'],
     description: 'Cuts, transitions and motion graphics.',
-    links: [{ label: 'Full showreel', url: '' }],
+    links: [{ label: 'Full showreel', url: '/videos/2.mp4' }],
   },
   {
     id: 'process',
@@ -154,66 +148,62 @@ export const WORK = {
     'Video editing',
     '🎬',
     {
-      'Wedding films': [['Wedding highlight', '']],
-      Reels: [
-        ['Reel one', ''],
-        ['Reel two', ''],
+      Showreels: [
+        ['Video 0', '/videos/0.mp4'],
+        ['Video 1', '/videos/1.mp4'],
+        ['Video 2', '/videos/2.mp4'],
       ],
-      'Ad videos': [['Product ad', '']],
+      Reels: [
+        ['Video 3', '/videos/3.mp4'],
+        ['Video 4', '/videos/4.mp4'],
+      ],
+      'Ad videos': [
+        ['Video 5', '/videos/5.mp4'],
+        ['Video 6', '/videos/6.mp4'],
+      ],
     },
   ],
   design: [
     'Design and PPT',
     '🎨',
     {
-      Posters: [['Poster one', '']],
-      Logos: [['Logo one', '']],
-      Presentations: [['PPT deck', '']],
+      'PPT decks': [
+        ['PPT Deck 1', 'https://www.canva.com/design/DAHYlIIzKbA/c2_wfENahKEKbzV7AHNCbQ/'],
+        ['PPT Deck 2', 'https://www.canva.com/design/DAHVbdH6qIw/_goEwJ_Zahh_h4_-1Iym6A/'],
+      ],
     },
   ],
   photo: [
     'Shooting',
     '📷',
-    {
-      Events: [['Event shoot', '']],
-      Products: [['Product shoot', '']],
-      'Web photo albums': [['Album one', '']],
-    },
+    'Event photography, product shoots, and curated web photo albums tailored to your brand.',
   ],
   web: [
     'Websites',
     '💻',
     {
-      'Business sites': [['Website one', '']],
-      'Web invitations': [['Invitation one', '']],
+      'Business sites': [
+        ['GoProTeen', 'https://goproteen-5arl.vercel.app/'],
+        ['RunHiTech', 'https://runhitech.vercel.app/'],
+        ['Saloon', 'https://saloon1.vercel.app/'],
+        ['Laurel', 'https://laurel-tau.vercel.app/'],
+      ],
     },
   ],
   games: [
     'Games',
     '🎮',
-    {
-      'My games': [
-        ['Game one', ''],
-        ['Game two', ''],
-      ],
-    },
+    'Playable 2D and 3D browser games built for fun, learning, and brand promotion.',
   ],
   social: [
     'Social media',
     '📱',
-    {
-      'Pages managed': [['Page one', '']],
-    },
+    'End-to-end social media management, content strategy, and consistent audience growth.',
   ],
   ads: [
     'Meta and Google ads',
     '📈',
-    {
-      Campaigns: [
-        ['Meta campaign', ''],
-        ['Google campaign', ''],
-      ],
-    },
+    'Targeted Meta and Google ad campaigns designed to bring customers straight to your business.',
   ],
 };
 
